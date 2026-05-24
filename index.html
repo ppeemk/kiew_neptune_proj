@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitFinder — Clothing Size & Measurement Calculator</title>
+  <link rel="stylesheet" href="static/style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <header>
+      <div class="logo">Fit<span>Finder</span></div>
+      <p class="tagline">Enter your measurements <em>or</em> a brand size — get sized for every brand</p>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="find">Find My Size</button>
+      <button class="tab" data-tab="convert">Convert Brand Size</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 1 — Find My Size (unified input)
+    ══════════════════════════════════════════════ -->
+    <section id="tab-find" class="tab-content active">
+      <form id="form-find">
+
+        <!-- Gender -->
+        <div class="field">
+          <label>Gender</label>
+          <div class="toggle-group">
+            <button type="button" class="toggle active" data-value="male">Male</button>
+            <button type="button" class="toggle" data-value="female">Female</button>
+          </div>
+          <input type="hidden" id="f-gender" value="male" />
+        </div>
+
+        <!-- Input-mode switcher -->
+        <div class="mode-switcher">
+          <button type="button" class="mode-btn active" data-mode="hw">
+            <span class="mode-icon">⚖️</span>
+            <span>Height &amp; Weight</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="brand">
+            <span class="mode-icon">👕</span>
+            <span>Brand Size I Own</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="text">
+            <span class="mode-icon">📋</span>
+            <span>Paste Product Name</span>
+          </button>
+        </div>
+
+        <!-- ── Mode A: Height & Weight ── -->
+        <div id="mode-hw" class="mode-panel active">
+          <div class="field-row two-col">
+            <div class="field">
+              <label for="f-height">Height</label>
+              <div class="input-with-unit">
+                <input type="number" id="f-height" placeholder="175" min="100" max="230" step="1" />
+                <span class="unit" id="f-height-unit">cm</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-weight">Weight</label>
+              <div class="input-with-unit">
+                <input type="number" id="f-weight" placeholder="70" min="30" max="300" step="0.5" />
+                <span class="unit" id="f-weight-unit">kg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="unit-toggle">
+            <button type="button" class="unit-btn active" id="btn-metric">Metric (cm / kg)</button>
+            <button type="button" class="unit-btn" id="btn-imperial">Imperial (ft·in / lbs)</button>
+          </div>
+
+          <!-- Imperial fields (hidden by default) -->
+          <div id="imperial-fields" class="field-row two-col" style="display:none">
+            <div class="field">
+              <label>Height</label>
+              <div class="input-with-unit split">
+                <input type="number" id="f-feet" placeholder="5" min="3" max="8" step="1" />
+                <span class="unit">ft</span>
+                <input type="number" id="f-inches" placeholder="9" min="0" max="11" step="1" />
+                <span class="unit">in</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-lbs">Weight</label>
+              <div class="input-with-unit">
+                <input type="number" id="f-lbs" placeholder="154" min="66" max="550" step="1" />
+                <span class="unit">lbs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Mode B: Brand Size I Own ── -->
+        <div id="mode-brand" class="mode-panel">
+          <div class="field">
+            <label for="f-brand-input">Brand I already own</label>
+            <div class="brand-search-wrap">
+              <input type="text" id="f-brand-input" class="brand-input"
+                     placeholder="e.g. Nike, Zara, Gymshark…" autocomplete="off" />
+              <div class="brand-suggestions hidden" id="f-brand-suggestions"></div>
+            </div>
+          </div>
+          <div class="field" id="f-size-field" style="display:none">
+            <label>My size in this brand</label>
+            <div class="size-chips" id="f-size-chips"></div>
+            <input type="hidden" id="f-brand-size" value="" />
+          </div>
+        </div>
+
+        <!-- ── Mode C: Paste Product Name ── -->
+        <div id="mode-text" class="mode-panel">
+          <div class="field">
+            <label for="f-product-text">Paste product name or description</label>
+            <textarea id="f-product-text" class="product-textarea"
+              placeholder="Thai or English — paste the full product title, e.g.&#10;เสื้อเกรดนักแข่ง MERCEDES - AMG PETRONAS FORMULA 1 TEAM DRIVER size L&#10;Nike Dri-FIT Men's T-Shirt Size XL&#10;Zara slim fit shirt M"></textarea>
+          </div>
+          <div id="f-parse-result" class="parse-result"></div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="find-btn">Find My Measurements &amp; Sizes →</button>
+      </form>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         TAB 2 — Convert Brand Size
+    ══════════════════════════════════════════════ -->
+    <section id="tab-convert" class="tab-content">
+      <form id="form-convert">
+
+        <div class="field">
+          <label>Gender</label>
+          <div class="toggle-group">
+            <button type="button" class="toggle active" data-value="male">Male</button>
+            <button type="button" class="toggle" data-value="female">Female</button>
+          </div>
+          <input type="hidden" id="c-gender" value="male" />
+        </div>
+
+        <div class="field-row two-col">
+          <div class="field">
+            <label for="c-from-input">I know my size in</label>
+            <div class="brand-search-wrap">
+              <input type="text" id="c-from-input" class="brand-input"
+                     placeholder="e.g. Nike, Adidas F1…" autocomplete="off" />
+              <div class="brand-suggestions hidden" id="from-suggestions"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-size">My size</label>
+            <select id="c-size"><option>—</option></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="c-to-input">Convert to</label>
+          <div class="brand-search-wrap">
+            <input type="text" id="c-to-input" class="brand-input"
+                   placeholder="e.g. Zara, Uniqlo, H&amp;M…" autocomplete="off" />
+            <div class="brand-suggestions hidden" id="to-suggestions"></div>
+          </div>
+        </div>
+
+        <div id="convert-hint" class="convert-hint"></div>
+
+        <button type="submit" class="btn-primary">Convert →</button>
+      </form>
+    </section>
+
+    <!-- Results -->
+    <div id="results" class="results hidden"></div>
+
+    <footer>
+      19 brands built-in · unknown brands fetched live · always try before you buy
+    </footer>
+  </div>
+
+  <script src="static/app.js"></script>
+</body>
+</html>
